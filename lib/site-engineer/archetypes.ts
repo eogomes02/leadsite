@@ -1,0 +1,11 @@
+export const archetypes = {
+  gastronomy: { label: "Gastronomia", subtype: "Restaurant", heading: "playfair", body: "inter", primary: "#733824", ink: "#30241f", paper: "#fcf6ec", accent: "#e7c790", title: "À mesa, vamos conversar.", subtitle: "Consulte o cardápio e combine sua visita.", action: "Consultar o cardápio", servicesTitle: "À sua escolha", form: "arch" },
+  beauty: { label: "Beleza e bem-estar", subtype: "BeautySalon", heading: "playfair", body: "space", primary: "#633c52", ink: "#382b35", paper: "#faf4f7", accent: "#e5ccd8", title: "Seu momento começa aqui.", subtitle: "Converse sobre o cuidado que você procura e consulte os horários.", action: "Consultar agenda", servicesTitle: "Cuidados e serviços", form: "oval" },
+  health: { label: "Saúde", subtype: "MedicalClinic", heading: "inter", body: "space", primary: "#205a54", ink: "#203c38", paper: "#f1f8f5", accent: "#b9dcd1", title: "Vamos cuidar da sua dúvida.", subtitle: "Tire suas dúvidas sobre o atendimento antes de agendar.", action: "Consultar atendimento", servicesTitle: "Atendimento", form: "cross" },
+  fitness: { label: "Fitness", subtype: "ExerciseGym", heading: "space", body: "inter", primary: "#e6ef69", ink: "#1e2420", paper: "#f4f5ec", accent: "#c8cebb", title: "Encontre o seu ritmo.", subtitle: "Conheça as opções de treino e converse sobre seus objetivos.", action: "Conhecer as opções", servicesTitle: "Modalidades e planos", form: "track" },
+  technical: { label: "Automotivo e serviços técnicos", subtype: "LocalBusiness", heading: "space", body: "inter", primary: "#194b78", ink: "#233341", paper: "#f2f5f7", accent: "#b7cddd", title: "Conte o que precisa resolver.", subtitle: "Descreva sua necessidade e consulte as possibilidades de atendimento.", action: "Solicitar orçamento", servicesTitle: "O que você precisa", form: "gear" },
+  professional: { label: "Profissional liberal", subtype: "ProfessionalService", heading: "playfair", body: "inter", primary: "#293e54", ink: "#27323c", paper: "#f8f7f3", accent: "#d7c5a5", title: "Uma conversa para começar.", subtitle: "Apresente sua demanda e esclareça os próximos passos.", action: "Conversar sobre sua demanda", servicesTitle: "Áreas de atuação", form: "columns" },
+} as const;
+export type Niche = keyof typeof archetypes;
+export const nicheNames = Object.keys(archetypes) as [Niche, ...Niche[]];
+
