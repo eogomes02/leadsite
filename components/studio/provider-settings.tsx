@@ -1,0 +1,21 @@
+"use client";
+import { useState } from "react";
+import { studioRequest, type Studio } from "./use-studio";
+import type { LLMSettings } from "@/lib/site-engineer/llm-settings";
+export const providers = { none: "Sem IA", ollama: "Ollama local", "openai-compat": "OpenAI compatível", openai: "OpenAI", anthropic: "Anthropic" };
+export function ProviderSettings({ studio }: { studio: Studio }) {
+  const [config, setConfig] = useState(studio.config), [key, setKey] = useState(""), [clear, setClear] = useState(false), [busy, setBusy] = useState(false), [message, setMessage] = useState(""), [models, setModels] = useState<string[]>([]);
+  async function save(event: React.FormEvent) { event.preventDefault(); setBusy(true); setMessage(""); try { const result = await studioRequest<LLMSettings & { keyConfigured: boolean }>("/api/studio/llm", { action: "save", config: { provider: config.provider, model: config.model, baseUrl: config.baseUrl, cloudConsent: config.cloudConsent }, key, clear }); studio.setConfig(result); studio.setProvider(result.provider); setConfig(result); setKey(""); setMessage("Configuração salva. A chave não é devolvida ao navegador."); } catch (error) { setMessage((error as Error).message); } finally { setBusy(false); } }
+  async function test(action: "test" | "models") { setBusy(true); try { const result = await studioRequest<{ message?: string; models?: string[] }>("/api/studio/llm", { action }); setMessage(result.message ?? "Modelos consultados. Salve após escolher."); setModels(result.models ?? []); } catch (error) { setMessage((error as Error).message); } finally { setBusy(false); } }
+  return <><p className="studio-notice">Sem IA funciona localmente e não chama APIs. Provedores na nuvem recebem dados reais e textos do site; podem cobrar por uso. Configure seu modelo e autorize esse envio antes de gerar.</p><form className="studio-business" onSubmit={(event) => void save(event)}>
+    <label className="field-label">Provedor configurado<select value={config.provider} onChange={(event) => setConfig({ ...config, provider: event.target.value as LLMSettings["provider"] })}>{Object.entries(providers).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
+    {config.provider !== "none" && <><label className="field-label">Modelo<input required value={config.model} list="studio-models" onChange={(event) => setConfig({ ...config, model: event.target.value })} /><datalist id="studio-models">{models.map((model) => <option key={model} value={model} />)}</datalist></label>
+      {config.provider === "openai-compat" && <label className="field-label">URL base<input required type="url" value={config.baseUrl} onChange={(event) => setConfig({ ...config, baseUrl: event.target.value })} /><small>HTTPS público ou http://127.0.0.1:1234/v1 (também portas 8000 e 8080).</small></label>}
+      {config.provider === "ollama" && <p className="muted-copy">Ollama: http://127.0.0.1:11434. Informe primeiro um modelo instalado, salve e consulte os modelos.</p>}
+      <label className="field-label">Chave do provedor (opcional para local)<input type="password" autoComplete="new-password" value={key} onChange={(event) => setKey(event.target.value)} /><small>{config.keyConfigured ? "Uma chave está guardada cifrada. Deixe vazio para mantê-la." : "Nenhuma chave guardada para este provedor."}</small></label>
+      <label><input type="checkbox" checked={clear} onChange={(event) => setClear(event.target.checked)} /> Remover a chave guardada deste provedor</label>
+      <label><input type="checkbox" checked={config.cloudConsent} onChange={(event) => setConfig({ ...config, cloudConsent: event.target.checked })} /> Autorizo enviar os dados ao provedor externo e entendo o possível custo.</label></>}
+    <button className="button button-primary" disabled={busy}>Salvar configuração</button>
+  </form><div className="studio-actions"><button className="button button-secondary" disabled={busy} onClick={() => void test("test")}>Testar conexão salva</button>{studio.config.provider === "ollama" && <button className="button button-secondary" disabled={busy} onClick={() => void test("models")}>Consultar modelos locais</button>}</div>{message && <p role="status">{message}</p>}</>;
+}
+
