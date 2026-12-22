@@ -1,0 +1,12 @@
+node_modules/
+.next/
+coverage/
+playwright-report/
+test-results/
+data/*
+!data/.gitkeep
+.env
+.env.local
+*.log
+*.tsbuildinfo
+
